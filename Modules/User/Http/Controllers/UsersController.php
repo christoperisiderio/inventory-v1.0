@@ -50,10 +50,16 @@ class UsersController extends Controller
             $tempFile = Upload::where('folder', $request->image)->first();
 
             if ($tempFile) {
-                $user->addMedia(Storage::path('public/temp/' . $request->image . '/' . $tempFile->filename))->toMediaCollection('avatars');
+                $filePath = Storage::disk('public')->path('temp/' . $request->image . '/' . $tempFile->filename);
 
-                Storage::deleteDirectory('public/temp/' . $request->image);
-                $tempFile->delete();
+                if (file_exists($filePath)) {
+                    $user->addMedia($filePath)->toMediaCollection('avatars');
+
+                    Storage::disk('public')->deleteDirectory('temp/' . $request->image);
+                    $tempFile->delete();
+                } else {
+                    \Log::warning('Temporary upload file not found', ['path' => $filePath]);
+                }
             }
         }
 
@@ -94,10 +100,16 @@ class UsersController extends Controller
             }
 
             if ($tempFile) {
-                $user->addMedia(Storage::path('public/temp/' . $request->image . '/' . $tempFile->filename))->toMediaCollection('avatars');
+                $filePath = Storage::disk('public')->path('temp/' . $request->image . '/' . $tempFile->filename);
 
-                Storage::deleteDirectory('public/temp/' . $request->image);
-                $tempFile->delete();
+                if (file_exists($filePath)) {
+                    $user->addMedia($filePath)->toMediaCollection('avatars');
+
+                    Storage::disk('public')->deleteDirectory('temp/' . $request->image);
+                    $tempFile->delete();
+                } else {
+                    \Log::warning('Temporary upload file not found', ['path' => $filePath]);
+                }
             }
         }
 
